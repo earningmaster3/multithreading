@@ -1,58 +1,42 @@
 package org.dariuscode;
 
+import java.util.concurrent.locks.Lock;
+import java.util.concurrent.locks.ReentrantLock;
+
 public class Main {
     public static void main(String[] args) throws InterruptedException {
-        Box box = new Box();
+        Resourse r1 = new Resourse();
         Thread t1 = new Thread(()->{
-            for(int i=1; i<=20; i++){
-                try{
-                    Thread.sleep(100);
-                    box.producer(i);
-                }catch (InterruptedException e){
-                    Thread.currentThread().interrupt();
-                    return;
-                }
-            }
+            r1.f1();
         });
-
         Thread t2 = new Thread(()->{
-            for(int i=1; i<=20; i++){
-                try{
-                    Thread.sleep(20);
-                    box.consumer();
-                }catch (InterruptedException e){
-                    Thread.currentThread().interrupt();
-                    return;
-                }
-            }
+            r1.f1();
+        });
+        Thread t3 = new Thread(()->{
+            r1.f1();
         });
 
         t1.start();
         t2.start();
+        t3.start();
+    }
+}
+class Resourse{
+    Lock lock = new ReentrantLock();
+
+    void f1 (){
+        lock.lock();
+
+        try {
+            System.out.println(Thread.currentThread().getName());
+            try {
+                Thread.sleep(2000);
+            }catch (Exception e){}
+            System.out.println(Thread.currentThread().getName());
+        }finally {
+            lock.unlock();
+        }
+
     }
 }
 
-class Box    {
-   private Integer item;
-   private boolean flag;
-
-   synchronized void producer (int value) throws InterruptedException {
-        while(flag){
-            wait();
-        }
-        item = value;
-        flag = true;
-        System.out.println("producer produces"+ item);
-        notify();
-    }
-
-    synchronized void consumer() throws InterruptedException {
-        while(!flag){
-            wait();
-        }
-        System.out.println("consumer consumes"+item);
-        item =null;
-        flag = false;
-        notify();
-    }
-}
